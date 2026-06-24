@@ -1,11 +1,11 @@
 // ===== Screen 3: Driver Behavior Scoring =====
-function Drivers({ onNav, onSelectTruck }) {
+function Drivers({ onNav, onSelectTruck, filter }) {
   const [drivers, setDrivers] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [selId, setSelId] = React.useState("");
 
   React.useEffect(() => {
-    fetch('http://127.0.0.1:8000/api/dashboard/drivers')
+    fetch(`http://127.0.0.1:8000/api/dashboard/drivers?model=${encodeURIComponent(filter || "")}`)
       .then(res => res.json())
       .then(data => {
         if (data.error) {
@@ -16,7 +16,7 @@ function Drivers({ onNav, onSelectTruck }) {
         }
         const ranked = data.map((d, i) => ({ ...d, id: d.name.toLowerCase().replace(/ /g, ""), rank: i + 1 }));
         setDrivers(ranked);
-        setSelId(ranked[0].id);
+        if (ranked.length > 0) setSelId(ranked[0].id);
         setLoading(false);
       })
       .catch(err => {
@@ -24,7 +24,7 @@ function Drivers({ onNav, onSelectTruck }) {
         setDrivers({ error: err.message });
         setLoading(false);
       });
-  }, []);
+  }, [filter]);
 
   const medal = { 1: "1st", 2: "2nd", 3: "3rd" };
 

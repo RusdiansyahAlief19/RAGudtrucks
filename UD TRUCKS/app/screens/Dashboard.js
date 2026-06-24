@@ -29,7 +29,7 @@ function MetricCard({ icon, iconTone, value, label, trend, onClick }) {
   );
 }
 
-function Dashboard({ onNav, onSelectTruck }) {
+function Dashboard({ onNav, onSelectTruck, filter }) {
   const { useState, useEffect } = React;
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +37,7 @@ function Dashboard({ onNav, onSelectTruck }) {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`http://127.0.0.1:8000/api/dashboard/data?day=${selectedDay}`)
+    fetch(`http://127.0.0.1:8000/api/dashboard/data?day=${selectedDay}&model=${encodeURIComponent(filter || "")}`)
       .then(r => r.json())
       .then(res => {
         setData(res);
@@ -47,7 +47,7 @@ function Dashboard({ onNav, onSelectTruck }) {
         console.error("Failed to load dashboard data", err);
         setLoading(false);
       });
-  }, [selectedDay]);
+  }, [selectedDay, filter]);
 
   if (loading) {
     return <div style={{ padding: 40, textAlign: "center", color: "var(--text-2)" }}>Loading live data from AI...</div>;
